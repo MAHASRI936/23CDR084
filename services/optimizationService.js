@@ -1,0 +1,34 @@
+export const optimizeTasks = (vehicles, maxHours) => {
+  const n = vehicles.length;
+
+  const dp = Array(n + 1).fill().map(() => Array(maxHours + 1).fill(0));
+
+  for (let i = 1; i <= n; i++) {
+    const duration = vehicles[i - 1].duration;
+    const impact = vehicles[i - 1].impact;
+    for (let h = 0; h <= maxHours; h++) {
+      if (duration <= h) {
+        dp[i][h] = Math.max(
+          impact + dp[i - 1][h - duration],
+          dp[i - 1][h]
+        );
+      } else {
+        dp[i][h] = dp[i - 1][h];
+      }
+    }
+  }
+
+  let h = maxHours;
+  const selectedTasks = [];
+  for (let i = n; i > 0; i--) {
+    if (dp[i][h] !== dp[i - 1][h]) {
+      selectedTasks.push(vehicles[i - 1]);
+      h -= vehicles[i - 1].duration;
+    }
+  }
+
+  return {
+    maxImpact: dp[n][maxHours],
+    selectedTasks
+  };
+};
